@@ -1,30 +1,33 @@
 <!doctype html>
 <html lang="en">
-<head><script async src="https://samsm.vercel.app/assets/gtm.js"></script>
+<head><script async src="https://samsm.vercel.app/assets/gtm.js?v=51"></script>
 <meta charset="utf-8">
+<script>try{var t=localStorage.getItem('sameer-portfolio-theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 4 Mock Exam</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://samsm.vercel.app/assets/soft.css?v=51">
+<link rel="stylesheet" href="style.css?v=50">
 <link rel="canonical" href="https://samsm.vercel.app/pm-module4-prep/exam.html">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
-<script src="https://samsm.vercel.app/assets/frame.js?v=2" data-site="module4"></script>
+<script src="https://samsm.vercel.app/assets/frame.js?v=51" data-site="module4"></script>
 <main class="wrap">
-  <nav class="nav"><a href="index.html">← Home</a><a href="must-reads.html">Must reads</a></nav>
+  <nav class="nav"><a class="back" href="index.html"><span class="s-disc" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span>Home</a><a href="must-reads.html">Must reads</a></nav>
   <h1 id="title">Mock exam</h1>
   <p class="sub">30 objective (+4 / −1, multi-select scores only if every correct option is ticked) · 2 subjective (15 each) · 150 marks · 90 minutes</p>
 
-  <div id="start" class="facts">
-    Options are shuffled each time, so a retake isn't just memorising positions. Answers are kept in this browser if you reload.
-    <div style="margin-top:12px"><button class="btn main-action" id="startBtn">Start the 90-minute timer</button></div>
+  <div id="start">
+    <p>Options are shuffled each time, so a retake isn't just memorising positions. Answers are kept in this browser if you reload.</p>
+    <button class="btn main-action" id="startBtn">Start the 90-minute timer</button>
   </div>
 
   <div id="exam" class="hidden">
     <div class="bar">
       <span>Answered: <strong id="count">0</strong> / 30</span>
       <span class="timer" id="timer">90:00</span>
-      <button class="btn" id="submitBtn">Submit</button>
+      <button class="btn main-action" id="submitBtn">Submit</button>
+      <span class="track" aria-hidden="true"><i id="track"></i></span>
     </div>
     <h2>Part A: objective</h2>
     <div id="mcq"></div>
@@ -81,12 +84,12 @@
           <input type="${multi ? 'checkbox' : 'radio'}" name="q${qi}" value="${oi}" ${checked}>
           <span>${esc(q.options[oi])}</span></label>`;
       }).join('');
-      return `<div class="q" id="q${qi}"><div class="num">Question ${qi + 1}${multi ? ' · select all that apply' : ''}</div>
+      return `<div class="q" id="q${qi}"><div class="num">Question <b>${qi + 1}</b>${multi ? ' · select all that apply' : ''}</div>
         <div class="text">${esc(q.q)}</div>${opts}<div class="fb"></div></div>`;
     }).join('');
 
     document.getElementById('subj').innerHTML = exam.subjective.map((s, si) => `
-      <div class="q"><div class="num">Question ${31 + si} · 15 marks</div>
+      <div class="q"><div class="num">Question <b>${31 + si}</b> · 15 marks</div>
         <div class="text">${esc(s.q)}</div>
         <ul class="tasks">${s.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
         <textarea data-s="${si}" placeholder="Write your answer under each task heading…">${esc(state.text[si])}</textarea>
@@ -106,7 +109,9 @@
   }
 
   function updateCount() {
-    document.getElementById('count').textContent = state.chosen.filter(c => c.length).length;
+    const n = state.chosen.filter(c => c.length).length;
+    document.getElementById('count').textContent = n;
+    document.getElementById('track').style.width = n / 30 * 100 + '%';
   }
 
   let tick;
@@ -162,13 +167,14 @@
       const selfMarks = [...document.querySelectorAll('[data-self]')].reduce((a, i) => a + Math.min(15, Math.max(0, +i.value || 0)), 0);
       const grand = total + selfMarks;
       res.innerHTML = `<div class="score-box">
-        <div class="big">${grand} / 150</div>
-        <div>Objective: <strong>${total} / 120</strong> (${right} right, ${wrong} wrong, ${blank} blank) · Subjective (your marks): <strong>${selfMarks} / 30</strong></div>
-        <div>That's <strong>${(grand / 150 * 100).toFixed(1)}%</strong>, or <strong>${(grand / 150 * 10).toFixed(2)}</strong> of the 10% weightage.</div>
-        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn ghost" href="#mcq">Review answers</a>
-          <button class="btn ghost" id="retake">Retake (new shuffle)</button>
-          <a class="btn ghost" href="index.html">Home</a></div></div>`;
+        <div class="s-dial"><svg class="s-dial-arc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" pathLength="100" style="--p:${Math.max(0, grand / 150 * 100)}"/></svg>
+          <div class="s-dial-disc big">${grand} <span>/ 150</span></div></div>
+        <div class="score-lines"><div>Objective: <strong>${total} / 120</strong> (${right} right, ${wrong} wrong, ${blank} blank) · Subjective (your marks): <strong>${selfMarks} / 30</strong></div>
+        <div>That's <strong>${(grand / 150 * 100).toFixed(1)}%</strong>, or <strong>${(grand / 150 * 10).toFixed(2)}</strong> of the 10% weightage.</div></div>
+        <div class="actions">
+          <a class="btn" href="#mcq">Review answers</a>
+          <button class="btn" id="retake">Retake (new shuffle)</button>
+          <a class="btn" href="index.html">Home</a></div></div>`;
       document.getElementById('retake').onclick = () => { store.clear(); location.reload(); };
     };
     document.getElementById('subj').addEventListener('input', e => { if (e.target.dataset.self !== undefined) draw(); });
